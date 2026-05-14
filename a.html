@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital Login & Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #07071f;
+      --panel: rgba(255, 255, 255, 0.12);
+      --panel-strong: rgba(255, 255, 255, 0.18);
+      --accent: #00d9d9;
+      --accent2: #0099ff;
+      --accent3: #0066ff;
+      --text: #f4f7ff;
+      --muted: #c2cce7;
+      --danger: #ff5f7a;
+      --card-A: rgba(0, 217, 217, 0.16);
+      --card-B: rgba(0, 153, 255, 0.14);
+      --card-C: rgba(0, 102, 255, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, rgba(255, 122, 24, 0.2), transparent 22%),
+        radial-gradient(circle at top right, rgba(59, 130, 246, 0.18), transparent 24%),
+        radial-gradient(circle at bottom left, rgba(157, 78, 221, 0.16), transparent 26%),
+        linear-gradient(180deg, #0b0f2d 0%, #080915 100%);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+      opacity: 0.35;
+      filter: blur(6px);
+      z-index: -2;
+      animation: bgZoom 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      animation: floatUp 18s infinite ease-in;
+      opacity: 0.7;
+    }
+
+    .bubble:nth-child(1) { width: 80px; height: 80px; left: 8%; bottom: -90px; animation-duration: 16s; }
+    .bubble:nth-child(2) { width: 48px; height: 48px; left: 28%; bottom: -70px; animation-duration: 14s; }
+    .bubble:nth-child(3) { width: 64px; height: 64px; left: 60%; bottom: -100px; animation-duration: 20s; }
+    .bubble:nth-child(4) { width: 32px; height: 32px; left: 78%; bottom: -60px; animation-duration: 12s; }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); }
+      100% { transform: translateY(-140vh) scale(1.2); opacity: 0; }
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .auth-card,
+    .dashboard-card,
+    .notfound-card {
+      width: min(1120px, 100%);
+      background: linear-gradient(180deg, rgba(8, 22, 47, 0.92), rgba(20, 8, 52, 0.96));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 32px;
+      padding: 32px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 26px 120px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+    }
+
+    .info-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 24px;
+      padding: 32px;
+    }
+
+    .info-panel h1 {
+      font-size: clamp(3rem, 4vw, 4.4rem);
+      line-height: 1.02;
+      letter-spacing: -0.08em;
+    }
+
+    .info-panel h1 span { color: var(--accent); }
+
+    .info-panel p {
+      max-width: 540px;
+      color: var(--muted);
+      line-height: 1.85;
+      font-size: 1rem;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, var(--card-A), var(--card-B));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px;
+      padding: 16px;
+      color: #eef2ff;
+      box-shadow: inset 0 0 45px rgba(255,255,255,0.05);
+    }
+
+    .feature i {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(140deg, var(--accent), var(--accent2));
+      color: #08101d;
+      font-size: 1.1rem;
+    }
+
+    .form-panel {
+      padding: 26px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .brand i {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #04121c;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .tabs button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .tabs button.active,
+    .tabs button:hover {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #05101a;
+      transform: translateY(-1px);
+    }
+
+    .form {
+      display: grid;
+      gap: 18px;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 18px 16px 54px;
+      background: linear-gradient(135deg, rgba(7, 13, 39, 0.92), rgba(20, 25, 67, 0.92));
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s ease, background 0.2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus {
+      border: 1px solid rgba(255, 122, 24, 0.45);
+      background: linear-gradient(135deg, rgba(10, 18, 58, 0.96), rgba(27, 34, 86, 0.96));
+    }
+
+    .input-group select option {
+      background: #090f2d;
+      color: var(--text);
+    }
+
+    .input-group i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      opacity: 0.95;
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: -4px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .link-row a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: color 0.2s ease;
+    }
+
+    .form-error {
+      color: #ff7d7d;
+      font-size: 0.95rem;
+      margin-top: -6px;
+      margin-bottom: 8px;
+    }
+
+    .link-row a:hover { color: var(--text); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+      color: #08101d;
+      font-weight: 700;
+      box-shadow: 0 18px 35px rgba(255, 122, 24, 0.16);
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .social-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .social-btn:hover { background: rgba(255,255,255,0.12); }
+
+    .social-btn.google { color: #f5c145; }
+    .social-btn.facebook { color: #4b72ff; }
+
+    .dashboard {
+      padding: 30px 20px 40px;
+    }
+
+    .dashboard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .dashboard-top h2 {
+      font-size: clamp(2rem, 2.5vw, 2.7rem);
+    }
+
+    .dashboard-intro { color: var(--muted); }
+
+    .btn-secondary {
+      padding: 14px 20px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, rgba(255,122,24,0.12), rgba(59,130,246,0.12));
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 24px;
+      padding: 24px;
+      min-height: 150px;
+      display: grid;
+      gap: 18px;
+      box-shadow: inset 0 0 24px rgba(255,255,255,0.04);
+    }
+
+    .stat-card i {
+      font-size: 1.55rem;
+      color: var(--accent);
+    }
+
+    .stat-card span { font-size: 1.3rem; font-weight: 700; }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 26px;
+    }
+
+    .panel h3 { margin-bottom: 18px; }
+
+    .panel-list {
+      list-style: none;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+    }
+
+    .panel-list li strong { color: var(--text); }
+
+    .notfound-page {
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .notfound-card {
+      text-align: center;
+      padding: 52px 38px;
+    }
+
+    .notfound-card h1 {
+      font-size: clamp(5rem, 8vw, 7rem);
+      margin-bottom: 18px;
+      letter-spacing: -0.08em;
+    }
+
+    .notfound-card p {
+      color: var(--muted);
+      font-size: 1.1rem;
+      margin-bottom: 26px;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255,255,255,0.12);
+      background: transparent;
+      color: var(--text);
+      padding: 14px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); }
+
+    @media (max-width: 1024px) {
+      .auth-grid { grid-template-columns: 1fr; }
+      .feature-list { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .board { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .dashboard-card { padding: 18px; }
+      .panel { padding: 16px; }
+      .panel h3 { font-size: 1rem; }
+    }
+
+    @media (max-width: 720px) {
+      * { box-sizing: border-box; }
+      
+      .page { padding: 16px; }
+      
+      .auth-card, .dashboard-card, .notfound-card { 
+        padding: 18px; 
+        border-radius: 20px;
+        width: 100%;
+      }
+      
+      .input-group input, .input-group select { 
+        padding: 14px 16px 14px 48px;
+        font-size: 16px;
+        border-radius: 12px;
+      }
+      
+      .input-group i { left: 14px; }
+      
+      .top-bar { 
+        flex-direction: column; 
+        align-items: flex-start; 
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      
+      .brand { font-size: 1.2rem; }
+      .brand i { width: 38px; height: 38px; }
+      
+      .tabs { 
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+        margin-bottom: 16px;
+      }
+      
+      .tabs button { 
+        padding: 12px 14px; 
+        font-size: 0.9rem; 
+        font-weight: 600;
+        border-radius: 12px;
+      }
+      
+      .form-panel { 
+        padding: 14px; 
+        order: -1;
+      }
+      
+      .info-panel { 
+        padding: 14px;
+        gap: 14px;
+      }
+      
+      .info-panel h1 { 
+        font-size: 1.8rem;
+        margin-bottom: 8px;
+      }
+      
+      .info-panel p { font-size: 0.95rem; }
+      
+      .feature { 
+        padding: 12px;
+        gap: 10px;
+      }
+      
+      .feature i { 
+        width: 36px;
+        height: 36px;
+        font-size: 0.9rem;
+      }
+      
+      .form { gap: 12px; }
+      
+      .input-group { margin-bottom: 12px; }
+      
+      .link-row { 
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.9rem;
+      }
+      
+      .btn-primary { 
+        padding: 14px 16px;
+        font-size: 0.95rem;
+        border-radius: 12px;
+      }
+      
+      .social-row { 
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      
+      .social-btn { 
+        padding: 12px;
+        font-size: 0.9rem;
+      }
+      
+      .dashboard-top {
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      
+      .dashboard-top h2 { 
+        font-size: 1.6rem;
+        margin-bottom: 4px;
+      }
+      
+      .dashboard-intro { font-size: 0.9rem; }
+      
+      .btn-secondary { 
+        padding: 12px 18px;
+        width: 100%;
+        font-size: 0.9rem;
+      }
+      
+      .stats-grid { 
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      
+      .stat-card { 
+        padding: 16px;
+        min-height: 120px;
+        gap: 12px;
+      }
+      
+      .stat-card i { font-size: 1.2rem; }
+      .stat-card span { font-size: 1.1rem; }
+      .stat-card p { font-size: 0.9rem; }
+      
+      .panel { 
+        padding: 14px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+      }
+      
+      .panel h3 { 
+        font-size: 0.95rem;
+        margin-bottom: 12px;
+      }
+      
+      .panel-list { gap: 10px; }
+      
+      .panel-list li { 
+        padding: 10px 12px;
+        font-size: 0.85rem;
+        border-radius: 12px;
+      }
+      
+      .notfound-card { 
+        padding: 32px 18px;
+        text-align: center;
+      }
+      
+      .notfound-card h1 { 
+        font-size: 3.5rem;
+        margin-bottom: 12px;
+      }
+      
+      .notfound-card p { 
+        font-size: 0.95rem;
+        margin-bottom: 16px;
+      }
+      
+      .btn-ghost { 
+        padding: 12px 18px;
+        font-size: 0.9rem;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body { font-size: 14px; }
+      
+      .auth-card, .dashboard-card, .notfound-card { padding: 14px; }
+      
+      .info-panel h1 { font-size: 1.5rem; }
+      .brand { font-size: 1rem; }
+      .brand i { width: 32px; height: 32px; }
+      
+      .tabs { gap: 8px; }
+      .tabs button { padding: 10px 12px; font-size: 0.85rem; }
+      
+      .input-group input, .input-group select { 
+        padding: 12px 14px 12px 44px;
+        font-size: 16px;
+      }
+      
+      .input-group i { 
+        left: 12px;
+        font-size: 0.9rem;
+      }
+      
+      .feature-list { grid-template-columns: 1fr; }
+      .feature { padding: 10px; }
+      
+      .stats-grid { gap: 10px; }
+      .stat-card { padding: 14px; }
+      
+      .dashboard-top h2 { font-size: 1.4rem; }
+      .btn-secondary { padding: 10px 14px; }
+      
+      .notfound-card h1 { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <span class="bubble"></span>
+  <span class="bubble"></span>
+  <span class="bubble"></span>
+  <span class="bubble"></span>
+
+  <section class="page" id="authPage">
+    <div class="auth-card">
+      <div class="auth-grid">
+        <div class="info-panel">
+          <h1>Hospital <span>Sign In</span> System</h1>
+          <p>Login and dashboard experience with animation, role selection, and built-in 404 behavior for forgotten password and social icons.</p>
+          <div class="feature-list">
+            <div class="feature"><i class="fa-solid fa-user-doctor"></i><span>Doctor login</span></div>
+            <div class="feature"><i class="fa-solid fa-bed"></i><span>Patient access</span></div>
+            <div class="feature"><i class="fa-solid fa-calendar-check"></i><span>Appointment view</span></div>
+            <div class="feature"><i class="fa-solid fa-hospital"></i><span>Patient dashboard</span></div>
+          </div>
+        </div>
+
+        <div class="form-panel">
+          <div class="top-bar">
+            <div class="brand"><i class="fa-solid fa-hospital"></i><img src="image (1) (2).webp" alt="" style="height: 160px; width: 200px;"></div>
+            <div class="tabs">
+              <button class="active" id="tabLogin" type="button" onclick="showTab('login')">Login</button>
+              <button id="tabSignup" type="button" onclick="showTab('signup')">Sign Up</button>
+            </div>
+          </div>
+
+          <form id="loginForm" class="form">
+            <div class="input-group">
+              <i class="fa-solid fa-user-shield"></i>
+              <select id="loginRole" required>
+                <option value="">Select Role</option>
+                <option value="Patient">Patient</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Receptionist">Receptionist</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="loginEmail" placeholder="Email" required />
+            </div>
+            <div class="input-group">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="loginPassword" placeholder="Password" required />
+            </div>
+            <div class="link-row">
+              <a href="#" id="forgotLink">Forgot password?</a>
+              <span class="muted">Need help? Click the icons.</span>
+            </div>
+            <button class="btn-primary" type="submit">Login</button>
+            <div class="social-row">
+              <button class="social-btn google" type="button" data-action="google"><i class="fa-brands fa-google"></i>Google</button>
+              <button class="social-btn facebook" type="button" data-action="facebook"><i class="fa-brands fa-facebook-f"></i>Facebook</button>
+            </div>
+          </form>
+
+          <form id="signupForm" class="form hidden">
+            <div class="input-group">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="signupName" placeholder="Full Name" required />
+            </div>
+            <div class="input-group">
+              <i class="fa-solid fa-user-shield"></i>
+              <select id="signupRole" required>
+                <option value="">Select Role</option>
+                <option value="Doctor">Doctor</option>
+                <option value="Receptionist">Receptionist</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="signupEmail" placeholder="Email" required />
+            </div>
+            <div class="input-group">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="signupPassword" placeholder="Password" required />
+            </div>
+            <div class="input-group">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="signupConfirmPassword" placeholder="Confirm Password" required />
+            </div>
+            <p class="form-error hidden" id="signupError">Passwords do not match. Please check and try again.</p>
+            <button class="btn-primary" type="submit">Create Account</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard page hidden" id="adminDashboard">
+    <div class="dashboard-card">
+      <div class="dashboard-top">
+        <div>
+          <h2 id="dashboardTitle">Welcome Back, Patient</h2>
+          <p class="dashboard-intro">Your health portal is ready. View your appointments, medical records, and doctor consultations.</p>
+        </div>
+        <button class="btn-secondary" id="logoutBtn">Logout</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><i class="fa-solid fa-heart"></i><span>98%</span><p>Health Score</p></div>
+        <div class="stat-card"><i class="fa-solid fa-calendar"></i><span>3</span><p>Your Appointments</p></div>
+        <div class="stat-card"><i class="fa-solid fa-file-medical"></i><span>12</span><p>Medical Records</p></div>
+        <div class="stat-card"><i class="fa-solid fa-pills"></i><span>5</span><p>Prescriptions</p></div>
+      </div>
+      <div class="board">
+        <div class="panel">
+          <h3>Your Quick Actions</h3>
+          <ul class="panel-list">
+            <li><span>Book appointment</span><strong>Available</strong></li>
+            <li><span>View prescriptions</span><strong>2 Active</strong></li>
+            <li><span>Medical history</span><strong>Updated</strong></li>
+            <li><span>Contact doctor</span><strong>Online</strong></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Health Status</h3>
+          <p style="color: var(--muted); line-height: 1.75;">Your health is being monitored regularly. All vitals are normal. Your next scheduled checkup is on May 20, 2026. Use the logout button to return to the login screen.</p>
+        </div>
+      </div>
+      <div class="board" style="margin-top: 24px;">
+        <div class="panel">
+          <h3>Your Consultations</h3>
+          <ul class="panel-list">
+            <li><i class="fa-solid fa-circle" style="color: #ff7a18; font-size: 0.6rem; margin-right: 8px;"></i><span>Dr. Brown - Cardiology</span><strong>May 15</strong></li>
+            <li><i class="fa-solid fa-circle" style="color: #3b82f6; font-size: 0.6rem; margin-right: 8px;"></i><span>Dr. Chen - Neurology</span><strong>May 20</strong></li>
+            <li><i class="fa-solid fa-circle" style="color: #9d4edd; font-size: 0.6rem; margin-right: 8px;"></i><span>Dr. Miller - Orthopedics</span><strong>May 25</strong></li>
+            <li><i class="fa-solid fa-circle" style="color: #ff7a18; font-size: 0.6rem; margin-right: 8px;"></i><span>Dr. Garcia - Pediatrics</span><strong>June 1</strong></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Recent Lab Results</h3>
+          <ul class="panel-list">
+            <li><span>Blood Test - Complete</span><strong>✓ Normal</strong></li>
+            <li><span>Cholesterol Levels</span><strong>✓ Good</strong></li>
+            <li><span>Glucose Analysis</span><strong>✓ Stable</strong></li>
+            <li><span>Kidney Function</span><strong>✓ Healthy</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="board" style="margin-top: 24px;">
+        <div class="panel">
+          <h3>My Medications</h3>
+          <ul class="panel-list">
+            <li><span>Aspirin 100mg</span><strong>Daily</strong></li>
+            <li><span>Lisinopril 10mg</span><strong>Daily</strong></li>
+            <li><span>Vitamin D3</span><strong>3x Weekly</strong></li>
+            <li><span>Atorvastatin 20mg</span><strong>Daily</strong></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Account & Safety</h3>
+          <ul class="panel-list" style="gap: 12px;">
+            <li style="background: rgba(59, 130, 246, 0.12);"><span><i class="fa-solid fa-lock" style="margin-right: 8px; color: #3b82f6;"></i>Account Security</span><strong>✓ Secure</strong></li>
+            <li style="background: rgba(255, 122, 24, 0.12);"><span><i class="fa-solid fa-clock" style="margin-right: 8px; color: #ff7a18;"></i>Last Login</span><strong>Today</strong></li>
+            <li style="background: rgba(157, 78, 221, 0.12);"><span><i class="fa-solid fa-shield" style="margin-right: 8px; color: #9d4edd;"></i>Data Privacy</span><strong>✓ Protected</strong></li>
+          </ul>
+        </div>
+      </div>    </div>
+  </section>
+
+  <section class="notfound-page hidden" id="notFoundPage">
+    <div class="notfound-card">
+      <h1>404</h1>
+      <p>This page does not exist yet. The link you clicked is not available in this demo.</p>
+      <button class="btn-ghost" id="returnLoginBtn">Return to Login</button>
+    </div>
+  </section>
+
+  <script>
+    const authPage = document.getElementById('authPage');
+    const dashboardPage = document.getElementById('adminDashboard');
+    const notFoundPage = document.getElementById('notFoundPage');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabSignup = document.getElementById('tabSignup');
+
+    function showTab(tab) {
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        signupForm.classList.add('hidden');
+        tabLogin.classList.add('active');
+        tabSignup.classList.remove('active');
+      } else {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+        tabLogin.classList.remove('active');
+        tabSignup.classList.add('active');
+      }
+    }
+
+    function showSection(section) {
+      authPage.classList.add('hidden');
+      dashboardPage.classList.add('hidden');
+      notFoundPage.classList.add('hidden');
+      section.classList.remove('hidden');
+    }
+
+    loginForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+      
+      const role = document.getElementById('loginRole').value;
+      const email = document.getElementById('loginEmail').value;
+      
+      if (!role) {
+        alert('Please select a role to continue.');
+        return;
+      }
+      
+      if (!email) {
+        alert('Please enter your email.');
+        return;
+      }
+      
+      const dashboardTitle = document.getElementById('dashboardTitle');
+      dashboardTitle.textContent = `Welcome Back, ${role}`;
+      
+      showSection(dashboardPage);
+    });
+
+    signupForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const password = document.getElementById('signupPassword').value.trim();
+      const confirmPassword = document.getElementById('signupConfirmPassword').value.trim();
+      const signupError = document.getElementById('signupError');
+
+      if (password !== confirmPassword) {
+        signupError.classList.remove('hidden');
+        return;
+      }
+
+      signupError.classList.add('hidden');
+      alert('Account created. Please login with your credentials.');
+      showTab('login');
+    });
+
+    document.getElementById('signupPassword').addEventListener('input', function() {
+      document.getElementById('signupError').classList.add('hidden');
+    });
+
+    document.getElementById('signupConfirmPassword').addEventListener('input', function() {
+      document.getElementById('signupError').classList.add('hidden');
+    });
+
+    document.getElementById('forgotLink').addEventListener('click', function(event) {
+      event.preventDefault();
+      showSection(notFoundPage);
+    });
+
+    document.querySelectorAll('.social-btn').forEach(btn => {
+      btn.addEventListener('click', () => showSection(notFoundPage));
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      loginForm.reset();
+      signupForm.reset();
+      document.getElementById('signupError').classList.add('hidden');
+      showSection(authPage);
+      showTab('login');
+    });
+
+    document.getElementById('returnLoginBtn').addEventListener('click', () => {
+      loginForm.reset();
+      signupForm.reset();
+      document.getElementById('signupError').classList.add('hidden');
+      showSection(authPage);
+      showTab('login');
+    });
+  </script>
+</body>
+</html>
